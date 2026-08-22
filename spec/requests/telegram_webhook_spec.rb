@@ -44,9 +44,9 @@ RSpec.describe TelegramWebhookController, telegram_bot: :rails do
   end
 
   describe '#become_admin!' do
-    subject {-> { dispatch_command :become_admin }}
-
-    it { should change { Admin.count }.by(1) }
+    it 'creates an admin request' do
+      expect { dispatch_command :become_admin }.to change(Admin, :count).by(1)
+    end
   end
 
   describe '#login!' do
