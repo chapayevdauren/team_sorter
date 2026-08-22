@@ -8,7 +8,12 @@ class TelegramWebhookController < Telegram::Bot::UpdatesController
   include TelegramWebhookHelper
   include AuthHelper
   include Telegram::Bot::UpdatesController::MessageContext
-  
+
+  # The only values callback_query is allowed to dispatch on. Callback data is
+  # attacker-controlled -- Telegram accepts any string a client sends back, not
+  # just the ones our inline keyboard offered -- so it must never reach `send`
+  # unfiltered. Keep in sync with the buttons in TelegramWebhookHelper::REPLY_MARKUP.
+  CALLBACK_ACTIONS = %w[add_player remove_player add_friend remove_friend sort_teams].freeze
 
   before_action :set_venue, only: %i[callback_query divide_teams change_rating!]
   before_action :set_player, only: %i[callback_query start! become_admin! change_rating!]
@@ -77,6 +82,8 @@ class TelegramWebhookController < Telegram::Bot::UpdatesController
 
   # rubocop:disable all
   def callback_query(data)
+    return unless CALLBACK_ACTIONS.include?(data)
+
     send(data)
     show_edit_reply
   end

@@ -60,4 +60,33 @@ RSpec.describe TelegramWebhookController, telegram_bot: :rails do
       })
     }
   end
+
+  describe '#callback_query' do
+    let(:chat) { { id: default_chat_id, title: 'Test Chat' } }
+    let(:from) { { id: 555, first_name: 'Callback', last_name: 'Player', username: 'cbplayer' } }
+    let!(:venue) { create(:venue, chat_title: 'Test Chat') }
+
+    context 'with a whitelisted action', :callback_query do
+      let(:data) { 'add_player' }
+
+      it 'runs the action' do
+        expect { subject.call }.to change { venue.players.count }.by(1)
+      end
+    end
+
+    context 'with an action that is not whitelisted', :callback_query do
+      # finalize_venue is a private method that `send` reached happily before
+      # callback data was validated. Venue has no validations, so dispatching it
+      # persisted a junk record built entirely from an empty session.
+      let(:data) { 'finalize_venue' }
+
+      it 'does not invoke the method' do
+        expect { subject.call }.not_to change(Venue, :count)
+      end
+
+      it 'does not edit the message' do
+        expect { subject.call }.not_to make_telegram_request(bot, :editMessageText)
+      end
+    end
+  end
 end
