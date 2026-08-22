@@ -3,19 +3,18 @@
 source 'https://rubygems.org'
 git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 
-ruby '3.1.3'
+ruby '3.4.10'
 
-# Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
-gem 'rails', '~> 7.0.6'
+gem 'rails', '~> 8.1.0'
 
 # The original asset pipeline for Rails [https://github.com/rails/sprockets-rails]
 gem 'sprockets-rails'
 
 # Use postgresql as the database for Active Record
-gem 'pg', '~> 1.1'
+gem 'pg', '~> 1.5'
 
 # Use the Puma web server [https://github.com/puma/puma]
-gem 'puma', '~> 6.3.0'
+gem 'puma', '~> 6.6'
 
 # Use JavaScript with ESM import maps [https://github.com/rails/importmap-rails]
 gem 'importmap-rails'
@@ -29,23 +28,15 @@ gem 'stimulus-rails'
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 gem 'jbuilder'
 
-# Use Redis adapter to run Action Cable in production
-# gem "redis", ">= 4.0.1"
-
-# Use Kredis to get higher-level data types in Redis [https://github.com/rails/kredis]
-# gem "kredis"
-
-# Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
-# gem "bcrypt", "~> 3.1.7"
-
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
-gem 'tzinfo-data', platforms: %i[mingw mswin x64_mingw jruby]
+gem 'tzinfo-data', platforms: %i[windows jruby]
 
 # Reduces boot times through caching; required in config/boot.rb
 gem 'bootsnap', require: false
 
-# Telegram bot gem used for Webhooks
-gem 'telegram-bot'
+# Telegram bot gem used for Webhooks. 0.17 is the first release supporting
+# Rails 8; earlier versions cap actionpack at < 7.1.
+gem 'telegram-bot', '~> 0.17.0'
 
 # Different types of access to payload
 gem 'telegram-bot-types'
@@ -56,53 +47,36 @@ gem 'slim'
 # A Ruby gem to load environment variables from `.env`.
 gem 'dotenv-rails'
 
-# A pagination gem suggested by ChatGPT
+# A pagination gem
 gem 'will_paginate'
 
-# A Ruby code linter
-gem 'rubocop'
+# Pinned to 3.x deliberately: tailwindcss-rails 4.x ships Tailwind CSS v4, which
+# drops tailwind.config.js in favour of CSS-based configuration. This app still
+# uses the v3 layout (config/tailwind.config.js plus @tailwind directives), so
+# moving to v4 means rewriting the stylesheet setup -- a separate change.
+gem 'tailwindcss-rails', '~> 3.3'
 
-# Use Sass to process CSS
-# gem "sassc-rails"
-
-# Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
-# gem "image_processing", "~> 1.2"
+gem 'sentry-ruby', '~> 6.0'
+gem 'sentry-rails', '~> 6.0'
 
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
-  gem 'debug', platforms: %i[mri mingw x64_mingw]
+  gem 'debug', platforms: %i[mri windows]
+  gem 'factory_bot_rails'
+  gem 'rspec-its'
+  gem 'rspec-rails'
 end
 
 group :development do
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem 'web-console'
 
-  # Add speed badges [https://github.com/MiniProfiler/rack-mini-profiler]
-  # gem "rack-mini-profiler"
-
-  # Speed up commands on slow machines / big apps [https://github.com/rails/spring]
-  # gem "spring"
-
-  gem 'byebug'
-  gem 'rspec-its'
-  gem 'rspec-rails'
-  gem 'spring-commands-rspec'
-  gem 'factory_bot_rails'
+  # A Ruby code linter. Development-only so it stays out of the production image.
+  gem 'rubocop', require: false
 end
 
 group :test do
-  # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
   gem 'capybara'
-  gem 'selenium-webdriver'
-  gem 'webdrivers'
-  gem 'factory_bot_rails'
   gem 'faker'
+  gem 'selenium-webdriver'
 end
-
-gem 'tailwindcss-rails', '~> 2.0'
-
-gem "dockerfile-rails", ">= 1.5", :group => :development
-
-gem "sentry-ruby", "~> 5.15"
-
-gem "sentry-rails", "~> 5.15"

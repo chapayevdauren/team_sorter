@@ -1,0 +1,45 @@
+# Local development and test environment.
+#
+# The app targets Ruby 3.4 and Postgres, neither of which is likely to be the
+# version sitting on a contributor's machine, so both are pinned here.
+#
+#   docker compose up -d
+#   docker compose exec app bin/setup-dev
+#   docker compose exec app bundle exec rspec
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5434:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    image: ruby:3.4.10-slim
+    working_dir: /rails
+    command: sleep infinity
+    volumes:
+      - .:/rails
+      - bundle:/usr/local/bundle
+    environment:
+      DB_HOST: db
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      BOT_TOKEN: test-bot-token
+      BOT_NAME: test_teamsorter_bot
+      SECRET_KEY_BASE: development-secret-key-base-not-used-in-production
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  bundle:
